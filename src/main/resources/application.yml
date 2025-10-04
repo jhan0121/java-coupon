@@ -2,7 +2,7 @@ spring:
   datasource:
     type: com.zaxxer.hikari.HikariDataSource
     driver-class-name: com.mysql.cj.jdbc.Driver
-    jdbc-url: jdbc:mysql://localhost:33306/coupon?useSSL=false&serverTimezone=Asia/Seoul
+    jdbc-url: jdbc:mysql://localhost:33306/coupon?useSSL=false&serverTimezone=Asia/Seoul&allowPublicKeyRetrieval=true
     username: root
     password: root
     auto-commit: false
