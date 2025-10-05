@@ -12,7 +12,10 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
 
+@SpringBootTest(webEnvironment = WebEnvironment.DEFINED_PORT)
 public class IndexPerformanceTest {
 
     private static final String BASE_URI = "http://localhost:8080";
@@ -36,7 +39,7 @@ public class IndexPerformanceTest {
         AtomicLong totalElapsedTime = new AtomicLong(0);
 
         int statusCode = RestAssured.get("/coupons/" + ThreadLocalRandom.current()
-                        .nextLong(MIN_COUPON_ID, MAX_COUPON_ID + 1) + "/issued-count").statusCode();
+                .nextLong(MIN_COUPON_ID, MAX_COUPON_ID + 1) + "/issued-count").statusCode();
         assertThat(statusCode).withFailMessage("쿠폰의 발급 수량 조회 API 호출에 실패했습니다. 테스트 대상 서버가 실행중인지 확인해 주세요.").isEqualTo(200);
 
         executeMultipleRequests(running, requestCount, totalElapsedTime,
@@ -59,7 +62,7 @@ public class IndexPerformanceTest {
         AtomicLong totalElapsedTime = new AtomicLong(0);
 
         int statusCode = RestAssured.get("/coupons/" + ThreadLocalRandom.current()
-                        .nextLong(MIN_COUPON_ID, MAX_COUPON_ID + 1) + "/used-count").statusCode();
+                .nextLong(MIN_COUPON_ID, MAX_COUPON_ID + 1) + "/used-count").statusCode();
         assertThat(statusCode).withFailMessage("쿠폰의 사용 수량 조회 API 호출에 실패했습니다. 테스트 대상 서버가 실행중인지 확인해 주세요.").isEqualTo(200);
 
         executeMultipleRequests(running, requestCount, totalElapsedTime,
@@ -103,7 +106,8 @@ public class IndexPerformanceTest {
 
         int statusCode = RestAssured.get("/member-coupons/by-member-id?memberId=" + ThreadLocalRandom.current()
                 .nextLong(MIN_MEMBER_ID, MAX_MEMBER_ID + 1)).statusCode();
-        assertThat(statusCode).withFailMessage("회원이 가지고 있는 쿠폰 조회 API 호출에 실패했습니다. 테스트 대상 서버가 실행중인지 확인해 주세요.").isEqualTo(200);
+        assertThat(statusCode).withFailMessage("회원이 가지고 있는 쿠폰 조회 API 호출에 실패했습니다. 테스트 대상 서버가 실행중인지 확인해 주세요.")
+                .isEqualTo(200);
 
         executeMultipleRequests(running, requestCount, totalElapsedTime,
                 () -> RestAssured.get("/member-coupons/by-member-id?memberId=" + ThreadLocalRandom.current()
@@ -125,11 +129,13 @@ public class IndexPerformanceTest {
         AtomicLong totalElapsedTime = new AtomicLong(0);
 
         int statusCode = RestAssured.get("/marketing/max-coupon-discount-member?year=2019&month=1").statusCode();
-        assertThat(statusCode).withFailMessage("월별 쿠폰 할인을 가장 많이 받은 회원 조회 API 호출에 실패했습니다. 테스트 대상 서버가 실행중인지 확인해 주세요.").isEqualTo(200);
+        assertThat(statusCode).withFailMessage("월별 쿠폰 할인을 가장 많이 받은 회원 조회 API 호출에 실패했습니다. 테스트 대상 서버가 실행중인지 확인해 주세요.")
+                .isEqualTo(200);
 
         executeMultipleRequests(running, requestCount, totalElapsedTime, () -> {
             RestAssured.get(
-                    "/marketing/max-coupon-discount-member?year=2019&month=" + ThreadLocalRandom.current().nextInt(1, 6));
+                    "/marketing/max-coupon-discount-member?year=2019&month=" + ThreadLocalRandom.current()
+                            .nextInt(1, 6));
         });
 
         System.out.println("Total request count: " + requestCount.get());

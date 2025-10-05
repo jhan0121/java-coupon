@@ -1,7 +1,7 @@
 package coupon.quiz;
 
-import static org.assertj.core.api.Assertions.assertThat;
 import static coupon.quiz.QuizHelper.getCoupon;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import io.restassured.RestAssured;
 import io.restassured.response.Response;
@@ -17,7 +17,10 @@ import org.apache.http.HttpStatus;
 import org.apache.http.entity.ContentType;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
 
+@SpringBootTest(webEnvironment = WebEnvironment.DEFINED_PORT)
 public class MultipleUseRequestsTest {
 
     private static final String BASE_URI = "http://localhost:8080";
