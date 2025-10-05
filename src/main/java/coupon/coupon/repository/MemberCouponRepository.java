@@ -13,7 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Repository
 @Transactional
 public interface MemberCouponRepository extends JpaRepository<MemberCoupon, Long> {
-    List<MemberCoupon> findByMemberIdAndUsedAndUseEndedAtAfter(Long memberId, boolean used, LocalDateTime now);
+    List<MemberCoupon> findByUseEndedAtAfterAndMemberIdAndUsed(LocalDateTime now, Long memberId, boolean used);
 
     Long countByCoupon_Id(Long couponId);
 
