@@ -20,7 +20,7 @@ public class CouponService {
         this.couponRepository = couponRepository;
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public Coupon getCoupon(Long couponId) {
         return couponRepository.findById(couponId)
                 .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 쿠폰입니다. couponId: " + couponId));
