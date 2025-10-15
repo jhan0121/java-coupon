@@ -2,6 +2,7 @@ package coupon.quiz;
 
 import static coupon.quiz.QuizHelper.getCoupon;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
 import io.restassured.RestAssured;
 import io.restassured.response.Response;
@@ -19,8 +20,10 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
+import org.springframework.transaction.annotation.Transactional;
 
 @SpringBootTest(webEnvironment = WebEnvironment.DEFINED_PORT)
+@Transactional
 public class MultipleUseRequestsTest {
 
     private static final String BASE_URI = "http://localhost:8080";
@@ -72,8 +75,12 @@ public class MultipleUseRequestsTest {
         executorService.shutdown();
         executorService.awaitTermination(30, TimeUnit.SECONDS);
 
-        assertThat(successCount.get()).isEqualTo(5);
-        assertThat(requestCount.get()).isEqualTo(100);
+        assertSoftly(
+                soft -> {
+                    soft.assertThat(successCount.get()).isEqualTo(5);
+                    soft.assertThat(requestCount.get()).isEqualTo(100);
+                }
+        );
 
         Response couponResponse = getCoupon(USE_LIMIT_COUPON_ID);
         long useCount = couponResponse.body().jsonPath().getLong("useCount");
