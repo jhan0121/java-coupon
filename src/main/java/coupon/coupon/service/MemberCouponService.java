@@ -32,10 +32,14 @@ public class MemberCouponService {
 
     @Transactional(readOnly = true)
     public List<MemberCoupon> findUsableMemberCoupons(Long memberId) {
-        return memberCouponRepository.findByUseEndedAtAfterAndMemberIdAndUsed(LocalDateTime.now(), memberId, false)
+        return memberCouponRepository.findByUseEndedAtAfterAndUsedAndMemberId(LocalDateTime.now(), false, memberId)
                 .stream()
                 .filter(memberCoupon -> memberCoupon.getCoupon().isUsableCoupon())
                 .collect(toList());
+//        return memberCouponRepository.findByMemberIdAndUsedAndUseEndedAtAfter(memberId, false, LocalDateTime.now())
+//                .stream()
+//                .filter(memberCoupon -> memberCoupon.getCoupon().isUsableCoupon())
+//                .collect(toList());
     }
 
     @Transactional
