@@ -6,6 +6,7 @@ import coupon.coupon.repository.MemberCouponRepository;
 import coupon.coupon.service.observer.MemberCouponObserver;
 import coupon.member.domain.Member;
 import coupon.member.service.MemberService;
+import java.time.LocalDateTime;
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -35,7 +36,12 @@ public class CouponIssuer {
         Member member = memberService.getMember(memberId);
         Coupon coupon = couponService.getCoupon(couponId);
 
-        MemberCoupon memberCoupon = issueMemberCoupon(member, coupon);
+        MemberCoupon memberCoupon = MemberCoupon.issue(member.getId(), coupon);
+        memberCouponRepository.saveAndFlush(memberCoupon);
+
+        if (coupon.getIssueEndedAt().isBefore(LocalDateTime.now())) {
+            throw new IllegalStateException("발급 기한 지남");
+        }
 
         observers.forEach(observer -> observer.onIssue(memberCoupon.getId()));
 
@@ -44,9 +50,4 @@ public class CouponIssuer {
         return memberCoupon;
     }
 
-    private MemberCoupon issueMemberCoupon(Member member, Coupon coupon) {
-        MemberCoupon memberCoupon = MemberCoupon.issue(member.getId(), coupon);
-        memberCouponRepository.save(memberCoupon);
-        return memberCoupon;
-    }
 }

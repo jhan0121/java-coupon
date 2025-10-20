@@ -9,11 +9,10 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import java.time.LocalDateTime;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-
-import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "member_coupon")
@@ -51,8 +50,8 @@ public class MemberCoupon {
         MemberCoupon memberCoupon = new MemberCoupon();
         memberCoupon.memberId = memberId;
         memberCoupon.coupon = coupon;
-        memberCoupon.issuedAt = LocalDateTime.now();
-        memberCoupon.useEndedAt = memberCoupon.issuedAt.plusDays(COUPON_USABLE_DAYS);
+        memberCoupon.issuedAt = null;
+        memberCoupon.useEndedAt = null;
         memberCoupon.modifiedAt = LocalDateTime.now();
         memberCoupon.used = false;
 

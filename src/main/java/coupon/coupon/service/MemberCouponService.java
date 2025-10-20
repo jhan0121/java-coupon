@@ -13,6 +13,8 @@ import java.util.Objects;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 @Service
 @Slf4j
@@ -53,7 +55,17 @@ public class MemberCouponService {
         }
 
         memberCoupon.use();
-        observers.forEach(observer -> observer.onUse(memberCoupon.getId()));
+
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCommit() {
+                try {
+                    observers.forEach(observer -> observer.onUse(memberCoupon.getId()));
+                } catch (final Exception e) {
+                    log.warn("Failed to send", e);
+                }
+            }
+        });
     }
 
     @Transactional(readOnly = true)
